@@ -1,13 +1,12 @@
 .led-fullscreen {
   position: fixed;
   inset: 0;
-  /* 모바일 주소창 노출/숨김에 따라 높이가 흔들리지 않도록 */
+  /* 모바일에서 현재 보이는 영역을 채운다. */
   height: 100vh;
   height: 100dvh;
   background: #050505;
   z-index: 999;
   animation: fs-in 200ms ease forwards;
-  cursor: pointer;
 }
 
 @keyframes fs-in {
@@ -79,25 +78,4 @@
 @keyframes fs-scroll {
   0%   { transform: translateX(100vw); }
   100% { transform: translateX(-100%); }
-}
-
-.led-fullscreen__hint {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 24px;
-  z-index: 3;
-  text-align: center;
-  color: rgba(255,255,255,0.4);
-  font-size: 13px;
-  letter-spacing: 0.08em;
-  pointer-events: none;
-  animation: fs-hint 3000ms ease forwards;
-}
-
-@keyframes fs-hint {
-  0%   { opacity: 0; }
-  10%  { opacity: 1; }
-  75%  { opacity: 1; }
-  100% { opacity: 0; }
 }

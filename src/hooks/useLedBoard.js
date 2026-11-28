@@ -35,7 +35,6 @@ export function useLedBoard() {
   const [fontSizeId,  setFontSizeId]  = useState(saved?.fontSizeId  ?? defaults.fontSizeId);
   const [fontId,      setFontId]      = useState(saved?.fontId      ?? defaults.fontId);
   const [isScrolling, setIsScrolling] = useState(saved?.isScrolling ?? defaults.isScrolling);
-  const [fullscreen,  setFullscreen]  = useState(false);
 
   // 상태 변경 시 localStorage에 저장
   const makeUpdater = (setter, key) => (value) => {
@@ -53,6 +52,5 @@ export function useLedBoard() {
     fontSizeId,  setFontSizeId:  makeUpdater(setFontSizeId, 'fontSizeId'),
     fontId,      setFontId:      makeUpdater(setFontId, 'fontId'),
     isScrolling, setIsScrolling: makeUpdater(setIsScrolling, 'isScrolling'),
-    fullscreen,  setFullscreen,
   };
 }
