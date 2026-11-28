@@ -1,0 +1,44 @@
+.bp-scanner__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.bp-scanner__preview {
+  position: relative;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.bp-scanner__preview video {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.bp-scanner__guide {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(30%, 27vh);
+  aspect-ratio: 3 / 5;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.bp-scanner__guide > div {
+  position: absolute;
+  width: 100%;
+  border: 1px solid #fff;
+}
+
+.bp-scanner__guide span {
+  position: absolute;
+  right: calc(100% + 4px);
+  color: #fff;
+  background: #151515;
+  font-size: 12px;
+  white-space: nowrap;
+}

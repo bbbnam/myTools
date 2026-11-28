@@ -1,6 +1,7 @@
 // src/components/blood-pressure/BpInput.jsx
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { TIME_SLOTS, todayStr, nowTimeStr } from '../../utils/bpClassify';
+import BpScanner from './BpScanner';
 import './BpInput.css';
 
 const emptyForm = () => ({
@@ -17,6 +18,23 @@ const emptyForm = () => ({
 export default function BpInput({ onSubmit, loading, notice }) {
   const [form, setForm] = useState(emptyForm);
   const [errors, setErrors] = useState({});
+
+  const [scanning, setScanning] = useState(false);
+  const [scanComplete, setScanComplete] = useState(false);
+
+  const handleScan = useCallback(values => {
+    const now = new Date();
+    const localDate = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
+    setForm(current => ({
+      ...current,
+      ...values,
+      date: localDate.toISOString().slice(0, 10),
+      time: now.toTimeString().slice(0, 5),
+    }));
+    setErrors(current => ({ ...current, systolic: '', diastolic: '', pulse: '' }));
+    setScanning(false);
+    setScanComplete(true);
+  }, []);
 
   // 입력 탭에 올 때마다 날짜/시간을 오늘 기준으로 갱신
   useEffect(() => {
@@ -47,12 +65,20 @@ export default function BpInput({ onSubmit, loading, notice }) {
     await onSubmit(form);
     // 저장 후 폼 초기화 — 날짜/시간은 현재 시각으로
     setForm(emptyForm());
+    setScanComplete(false);
     setErrors({});
   };
 
   return (
     <div className="bp-input">
       <h3 className="bp-input__title">혈압 기록 입력</h3>
+
+      <button type="button" className="slot-btn" disabled={loading || scanning}
+        onClick={() => { setScanComplete(false); setScanning(true); }}>
+        혈압계 스캔
+      </button>
+      {scanning && <BpScanner onResult={handleScan} onClose={() => setScanning(false)} />}
+      {scanComplete && <p role="status">혈압계의 숫자와 대조한 뒤 기록을 저장해 주세요.</p>}
 
       {/* 날짜 + 시간 */}
       <div className="bp-input__row">
@@ -120,7 +146,7 @@ export default function BpInput({ onSubmit, loading, notice }) {
           value={form.memo} onChange={e => set('memo', e.target.value)} maxLength={100} />
       </label>
 
-      <button className="bp-input__submit" onClick={handleSubmit} disabled={loading}>
+      <button className="bp-input__submit" onClick={handleSubmit} disabled={loading || scanning}>
         {loading ? '저장 중...' : '기록 저장'}
       </button>
 
