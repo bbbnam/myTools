@@ -42,3 +42,12 @@
   font-size: 12px;
   white-space: nowrap;
 }
+
+.bp-scanner__guide .bp-scanner__read {
+  color: #84f2ab;
+}
+
+.bp-scanner__tip {
+  margin: 8px 0;
+  font-size: 13px;
+}
