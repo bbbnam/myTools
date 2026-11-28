@@ -1,7 +1,8 @@
 // src/components/blood-pressure/BpInput.jsx
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { TIME_SLOTS, todayStr, nowTimeStr } from '../../utils/bpClassify';
 import BpScanner from './BpScanner';
+import BpPhotoReader from './BpPhotoReader';
 import './BpInput.css';
 
 const emptyForm = () => ({
@@ -19,11 +20,13 @@ export default function BpInput({ onSubmit, loading, notice }) {
   const [form, setForm] = useState(emptyForm);
   const [errors, setErrors] = useState({});
 
+  const cameraInputRef = useRef(null);
+  const galleryInputRef = useRef(null);
+  const [photo, setPhoto] = useState(null);
   const [scanning, setScanning] = useState(false);
   const [scanComplete, setScanComplete] = useState(false);
 
-  const handleScan = useCallback(values => {
-    const now = new Date();
+  const handleScan = useCallback((values, now = new Date()) => {
     const localDate = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
     setForm(current => ({
       ...current,
@@ -33,8 +36,18 @@ export default function BpInput({ onSubmit, loading, notice }) {
     }));
     setErrors(current => ({ ...current, systolic: '', diastolic: '', pulse: '' }));
     setScanning(false);
+    setPhoto(null);
     setScanComplete(true);
   }, []);
+
+  function selectPhoto(event) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    setScanComplete(false);
+    setScanning(false);
+    setPhoto({ file, selectedAt: new Date() });
+  }
 
   // 입력 탭에 올 때마다 날짜/시간을 오늘 기준으로 갱신
   useEffect(() => {
@@ -73,11 +86,23 @@ export default function BpInput({ onSubmit, loading, notice }) {
     <div className="bp-input">
       <h3 className="bp-input__title">혈압 기록 입력</h3>
 
-      <button type="button" className="slot-btn" disabled={loading || scanning}
-        onClick={() => { setScanComplete(false); setScanning(true); }}>
-        혈압계 스캔
-      </button>
+      <div className="bp-scanner__actions">
+        <button type="button" className="slot-btn" disabled={loading || scanning}
+          onClick={() => { setPhoto(null); setScanComplete(false); setScanning(true); }}>
+          혈압계 스캔
+        </button>
+        <button type="button" className="slot-btn" disabled={loading}
+          onClick={() => cameraInputRef.current.click()}>사진 찍기</button>
+        <button type="button" className="slot-btn" disabled={loading}
+          onClick={() => galleryInputRef.current.click()}>사진 고르기</button>
+      </div>
+      <input ref={cameraInputRef} hidden type="file" accept="image/*" capture="environment" onChange={selectPhoto} />
+      <input ref={galleryInputRef} hidden type="file" accept="image/*" onChange={selectPhoto} />
       {scanning && <BpScanner onResult={handleScan} onClose={() => setScanning(false)} />}
+      {photo && (
+        <BpPhotoReader key={photo.selectedAt.getTime()} photo={photo.file}
+          onResult={values => handleScan(values, photo.selectedAt)} onClose={() => setPhoto(null)} />
+      )}
       {scanComplete && <p role="status">혈압계의 숫자와 대조한 뒤 기록을 저장해 주세요.</p>}
 
       {/* 날짜 + 시간 */}
@@ -146,7 +171,7 @@ export default function BpInput({ onSubmit, loading, notice }) {
           value={form.memo} onChange={e => set('memo', e.target.value)} maxLength={100} />
       </label>
 
-      <button className="bp-input__submit" onClick={handleSubmit} disabled={loading || scanning}>
+      <button className="bp-input__submit" onClick={handleSubmit} disabled={loading || scanning || Boolean(photo)}>
         {loading ? '저장 중...' : '기록 저장'}
       </button>
 

@@ -77,3 +77,57 @@ export function readLcdRow({ data, width, height }) {
   if (digits.length < 2 || digits.length > 3 || digits[0] === 0) return null;
   return Number(digits.join(''));
 }
+
+const GUIDE_VARIANTS = [
+  { shift: 0, margin: 0 },
+  { shift: 0, margin: .08 },
+  { shift: -.1, margin: .04 },
+  { shift: .1, margin: .04 },
+];
+
+function scanRow(context, source, region, row) {
+  const { canvas } = context;
+  const values = new Set();
+
+  for (const { shift, margin } of GUIDE_VARIANTS) {
+    const height = region.height * row.height;
+    const top = region.top + region.height * row.top + height * (shift - margin);
+    const paddedHeight = height * (1 + 2 * margin);
+    const sideMargin = region.width * margin;
+    const left = region.left - sideMargin;
+    const width = region.width + 2 * sideMargin;
+    if (left < 0 || top < 0 || left + width > source.width
+      || top + paddedHeight > source.height) continue;
+
+    canvas.width = 240;
+    canvas.height = Math.max(1, Math.round(240 * paddedHeight / width));
+    context.drawImage(source.element, left, top, width, paddedHeight, 0, 0, canvas.width, canvas.height);
+    const value = readLcdRow(context.getImageData(0, 0, canvas.width, canvas.height));
+    if (value >= row.min && value <= row.max) values.add(value);
+  }
+  return values.size === 1 ? values.values().next().value : null;
+}
+
+export function scanBpFrame(context, source, guideElement) {
+  const frame = source.element.getBoundingClientRect();
+  const guide = guideElement.getBoundingClientRect();
+  if (!frame.width || !frame.height || guide.top < frame.top || guide.bottom > frame.bottom
+    || guide.left < frame.left || guide.right > frame.right) return null;
+
+  const scaleX = source.width / frame.width;
+  const scaleY = source.height / frame.height;
+  const region = {
+    left: (guide.left - frame.left) * scaleX,
+    top: (guide.top - frame.top) * scaleY,
+    width: guide.width * scaleX,
+    height: guide.height * scaleY,
+  };
+  return Object.fromEntries(
+    BP_SCAN_ROWS.map(row => [row.key, scanRow(context, source, region, row)]),
+  );
+}
+
+export function hasCompleteReading(result) {
+  return result && Object.values(result).every(value => value !== null)
+    && result.systolic > result.diastolic;
+}

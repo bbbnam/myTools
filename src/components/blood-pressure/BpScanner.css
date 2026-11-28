@@ -51,3 +51,22 @@
   margin: 8px 0;
   font-size: 13px;
 }
+
+.bp-scanner__preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: crosshair;
+}
+
+.bp-scanner__size {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.bp-scanner__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

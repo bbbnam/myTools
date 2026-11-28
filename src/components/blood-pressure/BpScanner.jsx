@@ -1,36 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { BP_SCAN_ROWS, readLcdRow } from '../../utils/bpScan';
+import { scanBpFrame, hasCompleteReading } from '../../utils/bpScan';
+import BpScanGuide from './BpScanGuide';
 import './BpScanner.css';
-
-const GUIDE_VARIANTS = [
-  { shift: 0, margin: 0 },
-  { shift: 0, margin: .08 },
-  { shift: -.1, margin: .04 },
-  { shift: .1, margin: .04 },
-];
-
-function scanRow(context, video, region, row) {
-  const { canvas } = context;
-  const values = new Set();
-
-  for (const { shift, margin } of GUIDE_VARIANTS) {
-    const height = region.height * row.height;
-    const top = region.top + region.height * row.top + height * (shift - margin);
-    const paddedHeight = height * (1 + 2 * margin);
-    const sideMargin = region.width * margin;
-    const left = region.left - sideMargin;
-    const width = region.width + 2 * sideMargin;
-    if (left < 0 || top < 0 || left + width > video.videoWidth
-      || top + paddedHeight > video.videoHeight) continue;
-
-    canvas.width = 240;
-    canvas.height = Math.max(1, Math.round(240 * paddedHeight / width));
-    context.drawImage(video, left, top, width, paddedHeight, 0, 0, canvas.width, canvas.height);
-    const value = readLcdRow(context.getImageData(0, 0, canvas.width, canvas.height));
-    if (value >= row.min && value <= row.max) values.add(value);
-  }
-  return values.size === 1 ? values.values().next().value : null;
-}
 
 export default function BpScanner({ onResult, onClose }) {
   const videoRef = useRef(null);
@@ -49,27 +20,12 @@ export default function BpScanner({ onResult, onClose }) {
 
     const scan = () => {
       if (video.readyState < 2) return;
-      const frame = video.getBoundingClientRect();
-      const guide = guideRef.current.getBoundingClientRect();
-      if (!frame.width || !frame.height || guide.top < frame.top || guide.bottom > frame.bottom) {
-        previous = '';
-        return;
-      }
-      const scaleX = video.videoWidth / frame.width;
-      const scaleY = video.videoHeight / frame.height;
-      const region = {
-        left: (guide.left - frame.left) * scaleX,
-        top: (guide.top - frame.top) * scaleY,
-        width: guide.width * scaleX,
-        height: guide.height * scaleY,
-      };
-      const result = Object.fromEntries(
-        BP_SCAN_ROWS.map(row => [row.key, scanRow(context, video, region, row)]),
-      );
+      const result = scanBpFrame(context, {
+        element: video, width: video.videoWidth, height: video.videoHeight,
+      }, guideRef.current);
       const current = JSON.stringify(result);
       if (current !== previous) setReadings(result);
-      const complete = Object.values(result).every(value => value !== null);
-      if (complete && result.systolic > result.diastolic && current === previous) {
+      if (hasCompleteReading(result) && current === previous) {
         clearInterval(timer);
         onResult(result);
       }
@@ -116,15 +72,7 @@ export default function BpScanner({ onResult, onClose }) {
       {!error && (
         <div className="bp-scanner__preview">
           <video ref={videoRef} autoPlay playsInline muted />
-          <div className="bp-scanner__guide" ref={guideRef} aria-hidden="true">
-            {BP_SCAN_ROWS.map(row => (
-              <div key={row.key} style={{ top: `${row.top * 100}%`, height: `${row.height * 100}%` }}>
-                <span className={readings?.[row.key] ? 'bp-scanner__read' : ''}>
-                  {row.label}{readings?.[row.key] ? ` ${readings[row.key]}` : ''}
-                </span>
-              </div>
-            ))}
-          </div>
+          <BpScanGuide guideRef={guideRef} readings={readings} />
         </div>
       )}
       {!error && readings && (
