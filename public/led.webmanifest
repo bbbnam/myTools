@@ -1,0 +1,14 @@
+{
+  "id": "/led",
+  "name": "LED 전광판",
+  "short_name": "LED 전광판",
+  "start_url": "/led",
+  "scope": "/led",
+  "display": "fullscreen",
+  "background_color": "#0a0a0a",
+  "theme_color": "#0a0a0a",
+  "icons": [
+    { "src": "/led-icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/led-icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
