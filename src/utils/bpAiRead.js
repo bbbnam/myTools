@@ -25,11 +25,16 @@ export async function shrinkPhoto(file) {
 
 export async function readBpWithAi(file, { signal } = {}) {
   const image = await shrinkPhoto(file);
+  const timeout = AbortSignal.timeout(30_000);
+  const signals = signal ? AbortSignal.any([signal, timeout]) : timeout;
   const res = await fetch('/api/bp-read', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ image, mimeType: 'image/jpeg' }),
-    signal,
+    signal: signals,
+  }).catch(error => {
+    if (timeout.aborted) throw new Error('AI 인식이 너무 오래 걸려요.');
+    throw error;
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || 'AI 인식에 실패했어요.');

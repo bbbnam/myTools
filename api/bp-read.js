@@ -1,10 +1,12 @@
 // api/bp-read.js
 // 혈압계 사진을 Gemini 에 보내 수축기·이완기·맥박 숫자를 읽는다.
-// 환경변수: GEMINI_API_KEY (필수), GEMINI_MODEL (선택, 기본 gemini-flash-latest)
+// 환경변수: GEMINI_API_KEY (필수), GEMINI_MODEL (선택, 기본 gemini-flash-lite-latest)
+// 2026-12-06: gemini-flash-latest 는 생각 단계 때문에 한 번에 115초 걸려서 Flash-Lite + 생각 낮춤으로 바꿈
 
 const GEMINI_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
 const MAX_IMAGE_CHARS = 4_000_000; // base64 약 3MB. 화면에서 1280px JPEG 로 줄여 보내므로 넉넉함
 const MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const TIMEOUT_MS = 25_000;
 
 const RANGES = {
   systolic: [60, 250],
@@ -69,25 +71,36 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: '사진 데이터가 올바르지 않아요.' });
   }
 
-  const model = process.env.GEMINI_MODEL || 'gemini-flash-latest';
+  const model = process.env.GEMINI_MODEL || 'gemini-flash-lite-latest';
+  const startedAt = Date.now();
+
+  const callGemini = (withThinking) => fetch(`${GEMINI_BASE}/${encodeURIComponent(model)}:generateContent`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+    body: JSON.stringify({
+      contents: [{
+        parts: [
+          { inline_data: { mime_type: mimeType, data: image } },
+          { text: PROMPT },
+        ],
+      }],
+      generationConfig: {
+        temperature: 0,
+        responseMimeType: 'application/json',
+        responseSchema: SCHEMA,
+        ...(withThinking ? { thinkingConfig: { thinkingLevel: 'low' } } : {}),
+      },
+    }),
+  });
+
   try {
-    const googleRes = await fetch(`${GEMINI_BASE}/${encodeURIComponent(model)}:generateContent`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-      body: JSON.stringify({
-        contents: [{
-          parts: [
-            { inline_data: { mime_type: mimeType, data: image } },
-            { text: PROMPT },
-          ],
-        }],
-        generationConfig: {
-          temperature: 0,
-          responseMimeType: 'application/json',
-          responseSchema: SCHEMA,
-        },
-      }),
-    });
+    let googleRes = await callGemini(true);
+    if (googleRes.status === 400) {
+      // 이 모델이 thinkingLevel 을 받지 않으면 설정 없이 한 번 더
+      const body = await googleRes.clone().json().catch(() => ({}));
+      if (/thinking/i.test(body?.error?.message || '')) googleRes = await callGemini(false);
+    }
 
     const data = await googleRes.json().catch(() => ({}));
     if (!googleRes.ok) {
@@ -100,12 +113,16 @@ export default async function handler(req, res) {
       });
     }
 
+    console.log('bp-read', model, data?.modelVersion, `${Date.now() - startedAt}ms`);
     const text = data?.candidates?.[0]?.content?.parts?.map(part => part.text || '').join('') || '';
     let parsed = null;
     try { parsed = JSON.parse(text); } catch { /* 아래에서 빈 결과로 처리 */ }
     return res.status(200).json(cleanReading(parsed));
   } catch (err) {
-    console.error('bp-read failed', err);
+    console.error('bp-read failed', err?.name, `${Date.now() - startedAt}ms`);
+    if (err?.name === 'TimeoutError') {
+      return res.status(504).json({ error: 'AI 인식이 너무 오래 걸려요.' });
+    }
     return res.status(502).json({ error: 'AI 인식 서버에 연결하지 못했어요.' });
   }
 }
