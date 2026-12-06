@@ -17,6 +17,8 @@ export const routes = [
     description: '텍스트를 LED 전광판으로 표시',
     component: LedBoardPage,
     enabled: true,
+    // 폰에 따로 설치한 LED 앱(led.webmanifest, 시작 주소 /led)이 쓰므로 주소는 살려 두고 홈 메뉴에서만 숨김
+    hidden: true,
   },
   {
     id: 'blood-pressure',

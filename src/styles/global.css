@@ -26,7 +26,7 @@
   --font-body: 'Noto Sans KR', sans-serif;
 
   /* Spacing */
-  --nav-height: 60px;
+  --nav-height: 0px; /* 하단 메뉴 제거(2026-12-06). 각 화면의 calc 를 그대로 두려고 0 으로 */
   --page-padding: 20px;
 
   /* Transitions */

@@ -1,0 +1,13 @@
+.home-link {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 12px) var(--page-padding) 0;
+}
+
+.home-link__a {
+  display: inline-block;
+  padding: 6px 2px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  text-decoration: none;
+}

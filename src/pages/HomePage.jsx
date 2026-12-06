@@ -12,7 +12,7 @@ export default function HomePage() {
       </header>
 
       <div className="home-page__grid">
-        {routes.map(route => (
+        {routes.filter(route => !route.hidden).map(route => (
           route.enabled ? (
             route.external ? (
               <a key={route.id} href={route.href} target="_blank" rel="noopener noreferrer" className="menu-card">

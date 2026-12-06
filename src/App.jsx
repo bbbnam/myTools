@@ -1,13 +1,15 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { routes } from './routes';
-import BottomNav from './components/common/BottomNav';
 import HomePage from './pages/HomePage';
+import HomeLink from './components/common/HomeLink';
 import './styles/global.css';
 
 export default function App() {
   return (
     <BrowserRouter>
+      {/* 각 도구 화면에서 홈으로 돌아가는 링크 (하단 메뉴 대신) */}
+      <HomeLink />
       <Routes>
         {/* 홈 (메뉴 허브) */}
         <Route path="/" element={<HomePage />} />
@@ -26,9 +28,6 @@ export default function App() {
         {/* 없는 경로는 홈으로 */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-
-      {/* 하단 네비게이션 */}
-      <BottomNav />
     </BrowserRouter>
   );
 }
