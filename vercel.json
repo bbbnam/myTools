@@ -1,12 +1,37 @@
 {
+  "framework": "vite",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
   "redirects": [
-    { "source": "/escape", "destination": "https://ten-minutes-to-checkout.vercel.app/", "permanent": true },
-    { "source": "/games/checkout707", "destination": "https://ten-minutes-to-checkout.vercel.app/", "permanent": true },
-    { "source": "/games/checkout707/", "destination": "https://ten-minutes-to-checkout.vercel.app/", "permanent": true },
-    { "source": "/games/checkout707/:path*", "destination": "https://ten-minutes-to-checkout.vercel.app/", "permanent": true }
+    {
+      "source": "/escape",
+      "destination": "https://ten-minutes-to-checkout.vercel.app/",
+      "permanent": true
+    },
+    {
+      "source": "/games/checkout707",
+      "destination": "https://ten-minutes-to-checkout.vercel.app/",
+      "permanent": true
+    },
+    {
+      "source": "/games/checkout707/",
+      "destination": "https://ten-minutes-to-checkout.vercel.app/",
+      "permanent": true
+    },
+    {
+      "source": "/games/checkout707/:path*",
+      "destination": "https://ten-minutes-to-checkout.vercel.app/",
+      "permanent": true
+    }
   ],
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api/$1" },
-    { "source": "/(.*)",     "destination": "/" }
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/$1"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/"
+    }
   ]
 }

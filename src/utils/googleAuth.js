@@ -8,8 +8,8 @@ const SCOPES = [
 export function buildOAuthUrl() {
   const base = 'https://accounts.google.com/o/oauth2/v2/auth';
   const params = new URLSearchParams({
-    client_id:     process.env.REACT_APP_GOOGLE_CLIENT_ID,
-    redirect_uri:  process.env.REACT_APP_GOOGLE_REDIRECT_URI,
+    client_id:     import.meta.env.REACT_APP_GOOGLE_CLIENT_ID,
+    redirect_uri:  import.meta.env.REACT_APP_GOOGLE_REDIRECT_URI,
     response_type: 'code',
     scope:         SCOPES,
     access_type:   'offline',
