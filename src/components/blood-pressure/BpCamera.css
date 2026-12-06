@@ -1,0 +1,47 @@
+.bp-camera {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bp-camera__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.bp-camera__video,
+.bp-camera__photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 60vh;
+  object-fit: contain;
+  border-radius: 8px;
+  background: #000;
+}
+
+.bp-camera__shutter {
+  align-self: center;
+  min-width: 120px;
+  padding: 14px 24px;
+  border-radius: 999px;
+  border: 2px solid #fff;
+  background: #e5484d;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.bp-camera__shutter:disabled {
+  opacity: .5;
+}
+
+.bp-scanner__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

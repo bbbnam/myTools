@@ -6,6 +6,7 @@ import BpChart      from '../components/blood-pressure/BpChart';
 import BpStats      from '../components/blood-pressure/BpStats';
 import BpHistory    from '../components/blood-pressure/BpHistory';
 import BpGoogleSync from '../components/blood-pressure/BpGoogleSync';
+import BpGate       from '../components/blood-pressure/BpGate';
 import './BloodPressurePage.css';
 
 const TABS = [
@@ -16,6 +17,14 @@ const TABS = [
 ];
 
 export default function BloodPressurePage() {
+  return (
+    <BpGate>
+      <BloodPressureContent />
+    </BpGate>
+  );
+}
+
+function BloodPressureContent() {
   const [tab, setTab]       = useState('input');
   const [saving, setSaving] = useState(false);
   const [saveNotice, setSaveNotice] = useState(null);

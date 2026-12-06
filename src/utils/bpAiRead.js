@@ -1,4 +1,6 @@
 // 혈압계 사진을 줄여서 /api/bp-read 로 보내고 Gemini 가 읽은 숫자를 받는다.
+// 서버는 주인 계정의 구글 로그인 토큰이 있어야 처리한다.
+import { getValidAccessToken } from './googleAuth';
 
 const MAX_SIDE = 1280;
 
@@ -25,11 +27,14 @@ export async function shrinkPhoto(file) {
 
 export async function readBpWithAi(file, { signal } = {}) {
   const image = await shrinkPhoto(file);
+  const token = await getValidAccessToken().catch(() => {
+    throw new Error('구글 로그인이 필요해요.');
+  });
   const timeout = AbortSignal.timeout(30_000);
   const signals = signal ? AbortSignal.any([signal, timeout]) : timeout;
   const res = await fetch('/api/bp-read', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
     body: JSON.stringify({ image, mimeType: 'image/jpeg' }),
     signal: signals,
   }).catch(error => {

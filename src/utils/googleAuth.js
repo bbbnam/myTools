@@ -1,6 +1,8 @@
 // src/utils/googleAuth.js
 
 const SCOPES = [
+  'openid',
+  'email', // 혈압 기록 주인 계정인지 서버가 확인할 때 씀
   'https://www.googleapis.com/auth/spreadsheets',
   'https://www.googleapis.com/auth/drive.readonly',
 ].join(' ');

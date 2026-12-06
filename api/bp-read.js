@@ -3,6 +3,8 @@
 // 환경변수: GEMINI_API_KEY (필수), GEMINI_MODEL (선택, 쉼표로 여러 개. 앞 모델이 바쁘면(503·429) 다음 모델로)
 // 2026-12-06: gemini-flash-latest 는 생각 단계 때문에 한 번에 115초 걸려서 Flash-Lite + 생각 낮춤으로 바꿈
 
+import { checkOwner } from './_lib/owner.js';
+
 const GEMINI_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
 const MAX_IMAGE_CHARS = 4_000_000; // base64 약 3MB. 화면에서 1280px JPEG 로 줄여 보내므로 넉넉함
 const MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -62,6 +64,11 @@ export function cleanReading(raw) {
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
   if (!sameSite(req)) return res.status(403).json({ error: 'forbidden' });
+
+  const owner = await checkOwner(req);
+  if (!owner.ok) {
+    return res.status(owner.status).json({ reason: owner.reason, error: '혈압 기록 주인 계정으로 로그인해야 쓸 수 있어요.' });
+  }
 
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) return res.status(503).json({ error: 'GEMINI_API_KEY 가 설정되지 않았어요.' });
